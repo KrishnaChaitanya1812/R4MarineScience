@@ -1,0 +1,227 @@
+---
+title: "Estuary Fish Survey"
+subtitle: "Data Rescue Mission | MB5370 – R for Marine Science"
+author: "Krishna Chaitanya Arugonda"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-location: left
+    toc-depth: 2
+    number-sections: true
+    code-fold: true
+    code-tools: true
+    embed-resources: true
+    smooth-scroll: true
+    fig-width: 12
+    fig-height: 8
+execute:
+  warning: false
+  message: false
+editor: source
+---
+
+# Project Overview
+
+This project investigates fish abundance along the
+Ross River Estuary salinity gradient through the
+cleaning, integration and analysis of four independent
+ecological datasets using R.
+
+# Data Sources
+
+| Dataset | Description |
+|---|---|
+| estuary_catch_log.xlsx | Fish catch records |
+| estuary_metadata.csv | Spatial metadata |
+| estuary_sonde_data.csv | Water quality measurements |
+| species_dictionary.csv | Taxonomic lookup table |
+
+# Analytical Workflow
+
+## Phase 1 – Ingestion and Decontamination
+
+Import datasets, standardise site and species names,
+parse timestamps and handle erroneous sensor values.
+
+## Phase 2 – Relational Architecture
+
+Aggregate environmental measurements into daily
+averages and integrate biological, environmental,
+spatial and taxonomic datasets.
+
+## Phase 3 – Zero-Catch Framework
+
+Represent absent taxa within observed sampling
+events using zero counts.
+
+## Phase 4 – Statistical Extraction
+
+Calculate means, standard deviations and standard
+errors for fish abundance and salinity.
+
+## Phase 5 – Visual Communication
+
+Generate a multi-panel scientific visualisation
+of fish abundance along the salinity gradient.
+
+# Reproducible R Analysis
+
+The following script executes the complete data
+rescue workflow.
+
+```{r}
+#| label: run-analysis
+#| code-fold: true
+#| results: hide
+#| fig-show: hide
+
+source("Estuary_Fish_Survey.R")
+```
+
+## Complete Source Code
+
+```{r}
+#| echo: false
+#| results: asis
+
+cat(
+  "```r\n",
+  paste(
+    readLines("Estuary_Fish_Survey.R"),
+    collapse = "\n"
+  ),
+  "\n```\n",
+  sep = ""
+)
+```
+
+# Master Dataset
+
+The integrated dataset contains fish abundance,
+scientific names, spatial coordinates and daily
+environmental measurements.
+
+```{r}
+#| label: master-dataset
+
+DT::datatable(
+  master_data,
+  rownames = FALSE,
+  filter = "top",
+  options = list(
+    pageLength = 10,
+    scrollX = TRUE
+  )
+)
+```
+
+# Statistical Summary
+
+Descriptive statistics for fish abundance and
+salinity across the four estuary zones.
+
+```{r}
+#| label: summary-statistics
+
+DT::datatable(
+  summary_table,
+  rownames = FALSE,
+  options = list(
+    pageLength = 16,
+    scrollX = TRUE
+  )
+)
+```
+
+# Results and Visualisation
+
+## Environmental Gradient
+
+Mean salinity increased from 4.95 upstream to
+34.02 in the marine zone.
+
+## Fish Abundance
+
+```{r}
+#| label: fig-fish-abundance
+#| fig-cap: "Daily fish abundance along the salinity gradient of the Ross River Estuary."
+#| echo: false
+#| out-width: "100%"
+
+knitr::include_graphics(
+  "outputs/estuary/fish_salinity_gradient.png"
+)
+```
+
+Barramundi recorded the highest mean abundance
+upstream, whereas flathead were most abundant in
+the marine zone. Bream and mangrove jack displayed
+comparatively consistent mean abundances.
+
+These patterns are descriptive and do not establish
+a causal relationship between salinity and abundance.
+
+# Quality Control
+
+```{r}
+#| label: quality-control
+
+quality_control <- tibble::tibble(
+  Check = c(
+    "Master dataset records",
+    "Zero-catch observations",
+    "Missing values",
+    "Remaining legacy sensor errors",
+    "Statistical summary rows",
+    "Missing salinity SD values",
+    "Duplicate site-date-taxon records"
+  ),
+  Result = c(
+    nrow(master_data),
+    sum(master_data$count == 0),
+    sum(is.na(master_data)),
+    sum(master_data == -999, na.rm = TRUE),
+    nrow(summary_table),
+    sum(is.na(summary_table$sd_salinity)),
+    sum(duplicated(
+      master_data[c("site", "date", "scientific_name")]
+    ))
+  )
+)
+
+knitr::kable(quality_control)
+```
+
+# Reflection
+
+This exercise strengthened my skills in ecological
+data cleaning, relational joins, temporal aggregation,
+descriptive statistics and reproducible visualisation.
+
+It also highlighted the importance of zero-catch
+observations and validating analytical outputs.
+
+# AI Acknowledgement
+
+ChatGPT was used to assist with R code development,
+troubleshooting, report preparation and interpretation.
+The analytical outputs were reviewed through
+quality-control checks in RStudio.
+
+# Software and Tools
+
+- R and RStudio
+- tidyverse
+- readxl
+- lubridate
+- ggplot2
+- DT
+- Quarto
+- Git and GitHub
+
+# Data Source
+
+MB5370 – R for Marine Science, Workshop 2:
+Estuary Fish Survey – Data Rescue Mission,
+James Cook University.
